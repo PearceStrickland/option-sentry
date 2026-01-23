@@ -1,43 +1,44 @@
 package com.pearcestock.option_sentry.watchlist.domain;
 
+import com.pearcestock.option_sentry.optioncontract.domain.OptionContract;
 import jakarta.persistence.*;
 import java.time.Instant;
-import java.time.LocalDate;
 
 @Entity
+@Table(
+        name = "watchlist_item",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_watchlist_item_watchlist_contract",
+                columnNames = {"watchlist_id", "contract_id"}
+        )
+
+)
 public class WatchlistItem {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "watchlist_id", nullable = false)
     private Watchlist watchlist;
 
-    @Column(nullable = false)
-    private String symbol;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_id", nullable = false)
+    private OptionContract contract;
 
-    private LocalDate expiration;
-    private Double strike;
-    private String optionType; // "CALL" / "PUT"
-
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
     protected WatchlistItem() {}
 
-    public WatchlistItem(Watchlist watchlist, String symbol, LocalDate expiration, Double strike, String optionType) {
+    public WatchlistItem(Watchlist watchlist, OptionContract contract) {
         this.watchlist = watchlist;
-        this.symbol = symbol;
-        this.expiration = expiration;
-        this.strike = strike;
-        this.optionType = optionType;
+        this.contract = contract;
     }
 
     public Long getId() { return id; }
-    public String getSymbol() { return symbol; }
-    public LocalDate getExpiration() { return expiration; }
-    public Double getStrike() { return strike; }
-    public String getOptionType() { return optionType; }
+    public Watchlist getWatchlist() { return watchlist; }
+    public OptionContract getContract() { return contract; }
     public Instant getCreatedAt() { return createdAt; }
 }
