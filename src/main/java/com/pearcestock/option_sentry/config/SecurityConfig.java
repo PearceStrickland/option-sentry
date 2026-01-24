@@ -12,18 +12,14 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // for a JSON API while you're building (we'll tighten later)
                 .csrf(csrf -> csrf.disable())
-
-                // allow these endpoints without login
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/error").permitAll()              // ✅ add this
                         .requestMatchers("/api/users/**").permitAll()
                         .requestMatchers("/api/watchlists/**").permitAll()
                         .anyRequest().authenticated()
                 )
-
-                // keep defaults for everything else
                 .httpBasic(Customizer.withDefaults());
 
         return http.build();

@@ -10,8 +10,12 @@ import com.pearcestock.option_sentry.watchlist.repo.WatchlistRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+
+import static org.springframework.http.HttpStatus.CONFLICT;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 public class WatchlistService {
@@ -46,7 +50,7 @@ public class WatchlistService {
     @Transactional
     public WatchlistItemResponse addItem(Long userId, Long watchlistId, AddWatchlistItemRequest req) {
         Watchlist w = watchlistRepository.findByIdAndUserId(watchlistId, userId)
-                .orElseThrow(() -> new IllegalArgumentException("Watchlist not found"));
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Watchlist not found"));
 
         OptionContract contract = optionContractService.findOrCreate(
                 req.symbol(), req.expiration(), req.strike(), req.optionType()
@@ -65,14 +69,14 @@ public class WatchlistService {
             );
         } catch (DataIntegrityViolationException e) {
             // Violates uk_watchlist_item_watchlist_contract (already in this watchlist)
-            throw new IllegalArgumentException("Item already exists in watchlist");
+            throw new ResponseStatusException(CONFLICT, "Item already exists in watchlist");
         }
     }
 
     @Transactional(readOnly = true)
     public WatchlistResponse get(Long userId, Long watchlistId) {
         Watchlist w = watchlistRepository.findByIdAndUserId(watchlistId, userId)
-                .orElseThrow(() -> new IllegalArgumentException("Watchlist not found"));
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Watchlist not found"));
 
         return new WatchlistResponse(w.getId(), w.getUserId(), w.getName(), w.getCreatedAt(), List.of());
     }
